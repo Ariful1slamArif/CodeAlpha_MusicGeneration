@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CadenceAI — Neural MIDI & Audio Studio | CodeAlpha</title>
+  <style>
+    :root {
+      --bg: #0d1016;
+      --panel: #151a24;
+      --panel-2: #1b2230;
+      --border: #263042;
+      --text: #e9eef7;
+      --muted: #93a1b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --green: #34d399;
+      --danger: #f87171;
+      --radius: 12px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #182235 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 16, 22, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0d1016;
+      font-size: 18px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .status-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.warn { background: var(--accent); }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 22px 24px 48px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card + .card { margin-top: 18px; }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .field label span.val {
+      font-family: var(--mono);
+      color: var(--accent);
+      font-size: 12px;
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="number"]:focus, select:focus {
+      border-color: var(--accent-2);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+      margin: 10px 0 14px;
+      cursor: pointer;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent-2); background: #222b3d; }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #0d1016;
+      border: none;
+      font-size: 14px;
+      padding: 12px 16px;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #fbbf24, #ea580c);
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    .btn-danger { color: var(--danger); }
+
+    /* Virtual Mini Keyboard for motif seeding */
+    .piano-keys {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .key-btn {
+      padding: 5px 8px;
+      font-size: 11px;
+      font-family: var(--mono);
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f141e;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .key-btn.sharp {
+      background: #232b3b;
+      color: var(--accent-2);
+    }
+    .key-btn:hover { border-color: var(--accent); }
+
+    /* Right Workspace */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--panel-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 700px) {
+      .meta-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .stat-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .stat-box .v { font-size: 15px; font-weight: 700; margin-top: 3px; font-family: var(--mono); }
+
+    .canvas-wrap {
+      background: #090c11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 14px;
+    }
+    canvas { width: 100%; display: block; border-radius: 6px; }
+
+    .player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+    audio { flex: 1; min-width: 240px; height: 38px; }
+    .export-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .token-strip {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #a5b4fc;
+      max-height: 110px;
+      overflow-y: auto;
+      word-break: break-word;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .history-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .history-item:hover, .history-item.active {
+      border-color: var(--accent);
+    }
+    .history-item .title { font-size: 13px; font-weight: 600; }
+    .history-item .sub { font-size: 11px; color: var(--muted); }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.err { background: rgba(248, 113, 113, 0.14); border: 1px solid var(--danger); color: #fecaca; }
+    .alert.ok { background: rgba(52, 211, 153, 0.14); border: 1px solid var(--green); color: #a7f3d0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    th, td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">C♪</div>
+        <div>
+          <h1>CadenceAI — Neural MIDI &amp; Audio Studio</h1>
+          <p>Royalty-free motif &amp; soundtrack generation for creators, game devs &amp; students (PyTorch LSTM + music21)</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill"><span class="dot" id="modelDot"></span><span id="modelPill">Checking model...</span></span>
+        <span class="pill" id="corpusPill">Corpus: --</span>
+        <span class="pill" id="pplPill">Val PPL: --</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- LEFT SIDEBAR: Generator Controls -->
+    <aside>
+      <div class="card">
+        <div class="card-title">
+          <span>Compose New Track</span>
+          <button class="btn btn-sm" id="presetBtn" type="button" title="Load recommended creator preset">Lo-Fi Loop</button>
+        </div>
+
+        <div id="genAlert" class="alert"></div>
+
+        <div class="field">
+          <label>Track Title</label>
+          <input type="text" id="titleInput" placeholder="e.g., Podcast Intro Motif" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Scale / Key Lock</label>
+            <select id="scaleSelect"></select>
+          </div>
+          <div class="field">
+            <label>Audio Timbre</label>
+            <select id="timbreSelect"></select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Seed Corpus Style (Optional)</label>
+          <select id="seedPieceSelect">
+            <option value="">Random Corpus Motif</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>
+            <span>Custom Seed Notes</span>
+            <button class="btn btn-sm" id="clearSeedBtn" type="button" style="padding:2px 7px;font-size:11px;">Clear</button>
+          </label>
+          <input type="text" id="seedNotesInput" placeholder="e.g., C4 E4 G4 B4 (overrides corpus seed)" />
+          <div class="piano-keys" id="miniKeyboard"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Tempo (BPM) <span class="val" id="tempoVal">108</span></label>
+            <input type="range" id="tempoRange" min="55" max="180" value="108" />
+          </div>
+          <div class="field">
+            <label>Length (Tokens) <span class="val" id="tokensVal">96</span></label>
+            <input type="range" id="tokensRange" min="32" max="200" step="8" value="96" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Creativity (Temp) <span class="val" id="tempVal">0.85</span></label>
+            <input type="range" id="tempRange" min="0.4" max="1.5" step="0.05" value="0.85" />
+          </div>
+          <div class="field">
+            <label>Top-K <span class="val" id="topKVal">16</span></label>
+            <input type="range" id="topKRange" min="4" max="40" step="2" value="16" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="loopResolveCheck" checked />
+          Resolve final note onto scale tonic (loop-ready)
+        </label>
+
+        <button class="btn btn-primary" id="generateBtn" type="button">
+          Generate Music (MIDI + WAV)
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Saved Compositions</span>
+          <span id="historyCount" style="font-size:12px;">0</span>
+        </div>
+        <div class="history-list" id="historyList">
+          <div style="color:var(--muted);font-size:12px;">No compositions loaded yet.</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT WORKSPACE -->
+    <section>
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="studioTab">Piano Roll &amp; Audio</button>
+          <button class="tab-btn" data-tab="modelTab">LSTM Training &amp; Metrics</button>
+          <button class="tab-btn" data-tab="datasetTab">MIDI Corpus &amp; Upload</button>
+        </div>
+
+        <!-- TAB 1: STUDIO -->
+        <div class="tab-pane active" id="studioTab">
+          <div class="meta-grid">
+            <div class="stat-box"><div class="k">Detected Key</div><div class="v" id="metaKey">--</div></div>
+            <div class="stat-box"><div class="k">Duration</div><div class="v" id="metaDur">--</div></div>
+            <div class="stat-box"><div class="k">Note Events</div><div class="v" id="metaNotes">--</div></div>
+            <div class="stat-box"><div class="k">Pitch Range</div><div class="v" id="metaRange">--</div></div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="pianoRollCanvas" width="880" height="300"></canvas>
+          </div>
+
+          <div class="player-bar">
+            <audio id="audioPlayer" controls preload="metadata"></audio>
+            <div class="export-btns">
+              <a class="btn btn-sm" id="downloadMidiBtn" href="#" download>Download .MID</a>
+              <a class="btn btn-sm" id="downloadWavBtn" href="#" download>Download .WAV</a>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label>Generated Note &amp; Rhythm Token Sequence <span class="val" id="seedUsedLabel">--</span></label>
+            <div class="token-strip" id="tokenPreview">Select a composition or click "Generate Music" to begin.</div>
+          </div>
+        </div>
+
+        <!-- TAB 2: TRAINING -->
+        <div class="tab-pane" id="modelTab">
+          <div class="meta-grid">
+            <div class="stat-box"><div class="k">Parameters</div><div class="v" id="mParams">--</div></div>
+            <div class="stat-box"><div class="k">Vocab Size</div><div class="v" id="mVocab">--</div></div>
+            <div class="stat-box"><div class="k">Best Epoch</div><div class="v" id="mEpoch">--</div></div>
+            <div class="stat-box"><div class="k">Best Val Loss</div><div class="v" id="mLoss">--</div></div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="lossCanvas" width="880" height="240"></canvas>
+          </div>
+
+          <div class="card" style="background:var(--bg);margin-top:0;">
+            <div class="card-title"><span>Retrain MusicLSTM on Current MIDI Corpus</span></div>
+            <div id="trainAlert" class="alert"></div>
+            <div class="grid-2" style="grid-template-columns:repeat(3,1fr);">
+              <div class="field">
+                <label>Epochs</label>
+                <input type="number" id="trainEpochs" value="20" min="3" max="100" />
+              </div>
+              <div class="field">
+                <label>Hidden Size</label>
+                <input type="number" id="trainHidden" value="192" min="64" max="512" step="32" />
+              </div>
+              <div class="field">
+                <label>Learning Rate</label>
+                <input type="number" id="trainLr" value="0.002" step="0.0005" min="0.0001" max="0.02" />
+              </div>
+            </div>
+            <button class="btn" id="trainBtn" type="button">Start Retraining</button>
+            <span id="trainProgressText" style="margin-left:10px;font-size:12px;color:var(--muted);"></span>
+          </div>
+        </div>
+
+        <!-- TAB 3: DATASET -->
+        <div class="tab-pane" id="datasetTab">
+          <div id="dataAlert" class="alert"></div>
+          <div class="player-bar">
+            <div>
+              <strong style="font-size:13px;">Add Custom MIDI (.mid / .midi)</strong>
+              <div style="font-size:12px;color:var(--muted);">Upload your own melodies into <code>data/midi/custom/</code>, then click Re-Preprocess &amp; Retrain.</div>
+            </div>
+            <div class="export-btns">
+              <input type="file" id="midiUploadInput" accept=".mid,.midi" style="font-size:12px;max-width:220px;" />
+              <button class="btn btn-sm" id="uploadBtn" type="button">Upload MIDI</button>
+              <button class="btn btn-sm" id="preprocessBtn" type="button">Re-Preprocess Corpus</button>
+            </div>
+          </div>
+
+          <div class="meta-grid">
+            <div class="stat-box"><div class="k">MIDI Files</div><div class="v" id="dFiles">--</div></div>
+            <div class="stat-box"><div class="k">Total Tokens</div><div class="v" id="dTokens">--</div></div>
+            <div class="stat-box"><div class="k">Note Events</div><div class="v" id="dNotes">--</div></div>
+            <div class="stat-box"><div class="k">Chord Events</div><div class="v" id="dChords">--</div></div>
+          </div>
+
+          <div style="max-height:280px;overflow-y:auto;border:1px solid var(--border);border-radius:9px;">
+            <table>
+              <thead><tr><th>Filename</th><th>Genre</th><th>Size (KB)</th></tr></thead>
+              <tbody id="datasetTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      activeComp: null,
+      status: null,
+      animFrame: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // Tabs
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "modelTab" && state.status?.metrics?.history) {
+          drawLossChart(state.status.metrics.history);
+        }
+      });
+    });
+
+    // Range sliders live readout
+    const bindRange = (id, valId) => {
+      $(id).addEventListener("input", () => { $(valId).textContent = $(id).value; });
+    };
+    bindRange("tempoRange", "tempoVal");
+    bindRange("tokensRange", "tokensVal");
+    bindRange("tempRange", "tempVal");
+    bindRange("topKRange", "topKVal");
+
+    // Mini keyboard
+    const keys = ["C4","C#4","D4","D#4","E4","F4","F#4","G4","G#4","A4","A#4","B4","C5"];
+    const kb = $("miniKeyboard");
+    keys.forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "key-btn" + (k.includes("#") ? " sharp" : "");
+      b.textContent = k;
+      b.addEventListener("click", () => {
+        const cur = $("seedNotesInput").value.trim();
+        $("seedNotesInput").value = cur ? `${cur} ${k}` : k;
+      });
+      kb.appendChild(b);
+    });
+    $("clearSeedBtn").addEventListener("click", () => { $("seedNotesInput").value = ""; });
+
+    $("presetBtn").addEventListener("click", () => {
+      $("titleInput").value = "Warm Ambient Loop";
+      $("scaleSelect").value = "D Dorian";
+      $("timbreSelect").value = "electric_piano";
+      $("tempoRange").value = 88; $("tempoVal").textContent = "88";
+      $("tokensRange").value = 96; $("tokensVal").textContent = "96";
+      $("tempRange").value = 0.8; $("tempVal").textContent = "0.8";
+      $("loopResolveCheck").checked = true;
+    });
+
+    function showAlert(elId, msg, isErr = false) {
+      const el = $(elId);
+      el.textContent = msg;
+      el.className = "alert show " + (isErr ? "err" : "ok");
+      if (!isErr) setTimeout(() => { el.className = "alert"; }, 5000);
+    }
+
+    async function fetchStatus() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      state.status = data;
+
+      // Pills
+      const dot = $("modelDot");
+      if (data.model_ready) {
+        dot.className = "dot ok";
+        $("modelPill").textContent = "MusicLSTM Ready";
+      } else {
+        dot.className = "dot warn";
+        $("modelPill").textContent = "Model Not Trained";
+      }
+      $("corpusPill").textContent = `Corpus: ${data.dataset.total_midi_files} MIDIs`;
+      $("pplPill").textContent = data.metrics ? `Val PPL: ${data.metrics.best_val_perplexity}` : "Val PPL: --";
+
+      // Populate selects once
+      if ($("scaleSelect").options.length === 0) {
+        data.scales.forEach((s) => $("scaleSelect").add(new Option(s, s)));
+        data.timbres.forEach((t) => $("timbreSelect").add(new Option(t.label, t.id)));
+      }
+
+      const prevSeed = $("seedPieceSelect").value;
+      $("seedPieceSelect").innerHTML = '<option value="">Random Corpus Motif</option>';
+      data.seed_pieces.forEach((p) => {
+        $("seedPieceSelect").add(new Option(`${p.file} (${p.genre}, ${p.key})`, p.file));
+      });
+      if (prevSeed) $("seedPieceSelect").value = prevSeed;
+
+      // Metrics tab
+      if (data.metrics) {
+        $("mParams").textContent = Number(data.metrics.parameter_count).toLocaleString();
+        $("mVocab").textContent = data.metrics.vocab_size;
+        $("mEpoch").textContent = `${data.metrics.best_epoch} / ${data.metrics.config.epochs}`;
+        $("mLoss").textContent = data.metrics.best_val_loss;
+        drawLossChart(data.metrics.history || []);
+      }
+
+      // Dataset tab
+      const ps = data.dataset.processed_stats || {};
+      $("dFiles").textContent = data.dataset.total_midi_files;
+      $("dTokens").textContent = ps.total_tokens ? Number(ps.total_tokens).toLocaleString() : "--";
+      $("dNotes").textContent = ps.note_events ? Number(ps.note_events).toLocaleString() : "--";
+      $("dChords").textContent = ps.chord_events ? Number(ps.chord_events).toLocaleString() : "--";
+
+      const tbody = $("datasetTableBody");
+      tbody.innerHTML = "";
+      data.dataset.files.forEach((f) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${f.name}</td><td>${f.genre}</td><td>${f.size_kb}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      // History list
+      renderHistory(data.compositions);
+
+      // Auto-load newest composition if none active
+      if (!state.activeComp && data.compositions.length > 0) {
+        await loadComposition(data.compositions[0].id);
+      }
+    }
+
+    function renderHistory(comps) {
+      $("historyCount").textContent = comps.length;
+      const list = $("historyList");
+      if (!comps.length) {
+        list.innerHTML = '<div style="color:var(--muted);font-size:12px;">No compositions yet. Generate one above!</div>';
+        return;
+      }
+      list.innerHTML = "";
+      comps.forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "history-item" + (state.activeComp?.id === c.id ? " active" : "");
+        div.innerHTML = `
+          <div>
+            <div class="title">${c.title}</div>
+            <div class="sub">${c.detected_key} · ${c.tempo_bpm} BPM · ${c.duration_sec}s</div>
+          </div>
+          <button class="btn btn-sm btn-danger" type="button" title="Delete">✕</button>
+        `;
+        div.addEventListener("click", (e) => {
+          if (e.target.tagName === "BUTTON") return;
+          loadComposition(c.id);
+        });
+        div.querySelector("button").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          await fetch(`/api/compositions/${c.id}`, { method: "DELETE" });
+          if (state.activeComp?.id === c.id) state.activeComp = null;
+          await fetchStatus();
+        });
+        list.appendChild(div);
+      });
+    }
+
+    async function loadComposition(compId) {
+      const res = await fetch(`/api/compositions/${compId}`);
+      if (!res.ok) return;
+      const comp = await res.json();
+      applyComposition(comp);
+    }
+
+    function applyComposition(comp) {
+      state.activeComp = comp;
+      $("metaKey").textContent = comp.detected_key || "--";
+      $("metaDur").textContent = `${comp.duration_sec}s`;
+      $("metaNotes").textContent = comp.note_event_count;
+      $("metaRange").textContent = comp.pitch_range || "--";
+      $("seedUsedLabel").textContent = comp.seed_source || "";
+      $("tokenPreview").textContent = (comp.tokens_preview || []).join("  ");
+
+      const player = $("audioPlayer");
+      player.src = comp.wav_url + "?t=" + Date.now();
+      $("downloadMidiBtn").href = comp.midi_url;
+      $("downloadMidiBtn").setAttribute("download", `${comp.id}.mid`);
+      $("downloadWavBtn").href = comp.wav_url;
+      $("downloadWavBtn").setAttribute("download", `${comp.id}.wav`);
+
+      drawPianoRoll(comp.piano_roll || [], comp.duration_sec || 1, player.currentTime || 0);
+      if (state.status?.compositions) renderHistory(state.status.compositions);
+    }
+
+    function drawPianoRoll(notes, totalSec, playheadSec = 0) {
+      const canvas = $("pianoRollCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#090c11";
+      ctx.fillRect(0, 0, W, H);
+
+      if (!notes.length) {
+        ctx.fillStyle = "#64748b";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("No note events to display.", 24, H / 2);
+        return;
+      }
+
+      const pitches = notes.map((n) => n.pitch);
+      const minP = Math.max(24, Math.min(...pitches) - 3);
+      const maxP = Math.min(96, Math.max(...pitches) + 3);
+      const span = Math.max(12, maxP - minP + 1);
+      const maxTime = Math.max(totalSec, ...notes.map((n) => n.end), 1);
+
+      const padL = 44, padR = 14, padT = 14, padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const rowH = plotH / span;
+
+      // Grid lines
+      for (let p = minP; p <= maxP; p++) {
+        const y = padT + (maxP - p) * rowH;
+        const isC = p % 12 === 0;
+        ctx.fillStyle = isC ? "rgba(56, 189, 248, 0.08)" : "rgba(255,255,255,0.02)";
+        ctx.fillRect(padL, y, plotW, Math.max(1, rowH - 1));
+        if (isC || p === minP || p === maxP) {
+          const octave = Math.floor(p / 12) - 1;
+          const names = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px monospace";
+          ctx.fillText(`${names[p % 12]}${octave}`, 6, y + Math.min(10, rowH));
+        }
+      }
+
+      // Time ticks
+      const stepSec = maxTime > 20 ? 4 : 2;
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 1;
+      for (let s = 0; s <= maxTime; s += stepSec) {
+        const x = padL + (s / maxTime) * plotW;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+        ctx.fillStyle = "#64748b";
+        ctx.font = "10px monospace";
+        ctx.fillText(`${s}s`, x + 2, H - 6);
+      }
+
+      // Notes
+      notes.forEach((n) => {
+        const x = padL + (n.start / maxTime) * plotW;
+        const w = Math.max(3, (n.duration / maxTime) * plotW);
+        const y = padT + (maxP - n.pitch) * rowH;
+        const active = playheadSec >= n.start && playheadSec <= n.end;
+        ctx.fillStyle = active ? "#38bdf8" : "#f59e0b";
+        ctx.beginPath();
+        ctx.roundRect(x, y + 0.5, w, Math.max(3, rowH - 1.5), 3);
+        ctx.fill();
+      });
+
+      // Playhead
+      if (playheadSec > 0 && playheadSec <= maxTime) {
+        const px = padL + (playheadSec / maxTime) * plotW;
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+      }
+    }
+
+    // Live audio playhead sync
+    const playerEl = $("audioPlayer");
+    function tickPlayhead() {
+      if (state.activeComp) {
+        drawPianoRoll(state.activeComp.piano_roll || [], state.activeComp.duration_sec || 1, playerEl.currentTime);
+      }
+      if (!playerEl.paused && !playerEl.ended) {
+        state.animFrame = requestAnimationFrame(tickPlayhead);
+      }
+    }
+    playerEl.addEventListener("play", () => {
+      cancelAnimationFrame(state.animFrame);
+      state.animFrame = requestAnimationFrame(tickPlayhead);
+    });
+    playerEl.addEventListener("seeked", () => {
+      if (state.activeComp) {
+        drawPianoRoll(state.activeComp.piano_roll || [], state.activeComp.duration_sec || 1, playerEl.currentTime);
+      }
+    });
+    playerEl.addEventListener("ended", () => {
+      cancelAnimationFrame(state.animFrame);
+      if (state.activeComp) {
+        drawPianoRoll(state.activeComp.piano_roll || [], state.activeComp.duration_sec || 1, 0);
+      }
+    });
+
+    function drawLossChart(history) {
+      const canvas = $("lossCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#090c11";
+      ctx.fillRect(0, 0, W, H);
+      if (!history.length) return;
+
+      const pad = 42;
+      const plotW = W - pad * 2;
+      const plotH = H - pad * 1.6;
+      const losses = history.flatMap((h) => [h.train_loss, h.val_loss]);
+      const minL = Math.min(...losses) * 0.95;
+      const maxL = Math.max(...losses) * 1.05;
+      const range = Math.max(0.1, maxL - minL);
+
+      const plotLine = (key, color) => {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        history.forEach((h, i) => {
+          const x = pad + (i / Math.max(1, history.length - 1)) * plotW;
+          const y = 18 + (1 - (h[key] - minL) / range) * plotH;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+
+      plotLine("train_loss", "#38bdf8");
+      plotLine("val_loss", "#f59e0b");
+
+      ctx.fillStyle = "#38bdf8"; ctx.font = "12px sans-serif"; ctx.fillText("● Train Loss", pad, H - 10);
+      ctx.fillStyle = "#f59e0b"; ctx.fillText("● Val Loss", pad + 95, H - 10);
+      ctx.fillStyle = "#94a3b8"; ctx.fillText(`Min: ${minL.toFixed(2)}  Max: ${maxL.toFixed(2)}`, W - 180, H - 10);
+    }
+
+    // Generate button
+    $("generateBtn").addEventListener("click", async () => {
+      const btn = $("generateBtn");
+      btn.disabled = true;
+      btn.textContent = "Composing & Synthesizing WAV...";
+      try {
+        const res = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: $("titleInput").value,
+            scale: $("scaleSelect").value,
+            timbre: $("timbreSelect").value,
+            seed_piece: $("seedPieceSelect").value,
+            seed_notes: $("seedNotesInput").value,
+            tempo_bpm: Number($("tempoRange").value),
+            num_tokens: Number($("tokensRange").value),
+            temperature: Number($("tempRange").value),
+            top_k: Number($("topKRange").value),
+            loop_resolve: $("loopResolveCheck").checked,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Generation failed");
+        await fetchStatus();
+        applyComposition(data);
+        showAlert("genAlert", `Generated "${data.title}" (${data.duration_sec}s, ${data.note_event_count} notes)`);
+      } catch (err) {
+        showAlert("genAlert", err.message, true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Generate Music (MIDI + WAV)";
+      }
+    });
+
+    // Upload MIDI
+    $("uploadBtn").addEventListener("click", async () => {
+      const file = $("midiUploadInput").files[0];
+      if (!file) return showAlert("dataAlert", "Choose a .mid or .midi file first.", true);
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/dataset/upload", { method: "POST", body: fd });
+      const data = await res.json();
+      if (!res.ok) return showAlert("dataAlert", data.detail || "Upload failed", true);
+      showAlert("dataAlert", `Uploaded ${data.file}. Click "Re-Preprocess Corpus" to include it in training.`);
+      await fetchStatus();
+    });
+
+    // Preprocess
+    $("preprocessBtn").addEventListener("click", async () => {
+      $("preprocessBtn").disabled = true;
+      const res = await fetch("/api/dataset/preprocess", { method: "POST" });
+      const data = await res.json();
+      $("preprocessBtn").disabled = false;
+      if (!res.ok) return showAlert("dataAlert", data.detail || "Preprocess failed", true);
+      showAlert("dataAlert", `Preprocessed ${data.stats.num_pieces} pieces (${data.stats.total_tokens} tokens, vocab ${data.stats.vocab_size}).`);
+      await fetchStatus();
+    });
+
+    // Retrain
+    $("trainBtn").addEventListener("click", async () => {
+      $("trainBtn").disabled = true;
+      const res = await fetch("/api/train", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          epochs: Number($("trainEpochs").value),
+          hidden_size: Number($("trainHidden").value),
+          learning_rate: Number($("trainLr").value),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        $("trainBtn").disabled = false;
+        return showAlert("trainAlert", data.detail || "Could not start training", true);
+      }
+      const timer = setInterval(async () => {
+        const sr = await fetch("/api/train/status");
+        const st = await sr.json();
+        $("trainProgressText").textContent = `Epoch ${st.current_epoch}/${st.total_epochs}...`;
+        if (st.history?.length) drawLossChart(st.history);
+        if (!st.running) {
+          clearInterval(timer);
+          $("trainBtn").disabled = false;
+          if (st.error) {
+            showAlert("trainAlert", st.error, true);
+          } else {
+            $("trainProgressText").textContent = "Training complete!";
+            showAlert("trainAlert", "Retraining finished and checkpoint updated.");
+            await fetchStatus();
+          }
+        }
+      }, 1500);
+    });
+
+    fetchStatus();
+  </script>
+</body>
+</html>

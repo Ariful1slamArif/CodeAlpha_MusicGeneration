@@ -1,0 +1,301 @@
+{
+  "architecture": "MusicLSTM (Embedding + 2-Layer LSTM + LayerNorm + Linear)",
+  "device": "cpu",
+  "parameter_count": 693530,
+  "vocab_size": 602,
+  "total_windows": 15472,
+  "train_windows": 13925,
+  "val_windows": 1547,
+  "best_epoch": 30,
+  "best_val_loss": 1.025,
+  "best_val_perplexity": 2.79,
+  "total_seconds": 960.97,
+  "config": {
+    "seq_length": 32,
+    "embedding_dim": 96,
+    "hidden_size": 192,
+    "num_layers": 2,
+    "dropout": 0.25,
+    "batch_size": 64,
+    "epochs": 30,
+    "learning_rate": 0.002,
+    "grad_clip": 1.0,
+    "val_split": 0.1,
+    "seed": 42
+  },
+  "corpus_stats": {
+    "num_pieces": 28,
+    "total_tokens": 31824,
+    "vocab_size": 602,
+    "unk_ratio": 0.0025,
+    "note_events": 27964,
+    "chord_events": 1438,
+    "rest_events": 2422,
+    "top_keys": {
+      "b minor": 5,
+      "A major": 4,
+      "G major": 4,
+      "D major": 4,
+      "g minor": 2,
+      "F major": 2,
+      "d minor": 1,
+      "c minor": 1
+    },
+    "pitch_histogram": {
+      "D": 3554,
+      "A": 3238,
+      "C": 3084,
+      "G": 3046,
+      "F": 2898,
+      "E": 2708,
+      "Bb": 2393,
+      "B": 2311,
+      "F#": 2134,
+      "C#": 1967,
+      "G#": 1894,
+      "Eb": 1881
+    }
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 4.2955,
+      "val_loss": 3.275,
+      "val_perplexity": 26.44,
+      "lr": 0.001995,
+      "seconds": 21.38
+    },
+    {
+      "epoch": 2,
+      "train_loss": 3.2354,
+      "val_loss": 2.3767,
+      "val_perplexity": 10.77,
+      "lr": 0.00198,
+      "seconds": 21.76
+    },
+    {
+      "epoch": 3,
+      "train_loss": 2.717,
+      "val_loss": 1.8709,
+      "val_perplexity": 6.49,
+      "lr": 0.001956,
+      "seconds": 21.3
+    },
+    {
+      "epoch": 4,
+      "train_loss": 2.4169,
+      "val_loss": 1.5865,
+      "val_perplexity": 4.89,
+      "lr": 0.001922,
+      "seconds": 20.92
+    },
+    {
+      "epoch": 5,
+      "train_loss": 2.224,
+      "val_loss": 1.4155,
+      "val_perplexity": 4.12,
+      "lr": 0.001879,
+      "seconds": 21.27
+    },
+    {
+      "epoch": 6,
+      "train_loss": 2.0885,
+      "val_loss": 1.3067,
+      "val_perplexity": 3.69,
+      "lr": 0.001828,
+      "seconds": 21.13
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.9949,
+      "val_loss": 1.2421,
+      "val_perplexity": 3.46,
+      "lr": 0.001769,
+      "seconds": 21.3
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.9224,
+      "val_loss": 1.1907,
+      "val_perplexity": 3.29,
+      "lr": 0.001702,
+      "seconds": 21.37
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.861,
+      "val_loss": 1.1544,
+      "val_perplexity": 3.17,
+      "lr": 0.001629,
+      "seconds": 28.91
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.8055,
+      "val_loss": 1.1285,
+      "val_perplexity": 3.09,
+      "lr": 0.00155,
+      "seconds": 32.55
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.7706,
+      "val_loss": 1.1109,
+      "val_perplexity": 3.04,
+      "lr": 0.001466,
+      "seconds": 32.97
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.7333,
+      "val_loss": 1.0965,
+      "val_perplexity": 2.99,
+      "lr": 0.001378,
+      "seconds": 27.09
+    },
+    {
+      "epoch": 13,
+      "train_loss": 1.7048,
+      "val_loss": 1.0848,
+      "val_perplexity": 2.96,
+      "lr": 0.001287,
+      "seconds": 27.05
+    },
+    {
+      "epoch": 14,
+      "train_loss": 1.6766,
+      "val_loss": 1.0738,
+      "val_perplexity": 2.93,
+      "lr": 0.001194,
+      "seconds": 27.03
+    },
+    {
+      "epoch": 15,
+      "train_loss": 1.6533,
+      "val_loss": 1.0669,
+      "val_perplexity": 2.91,
+      "lr": 0.0011,
+      "seconds": 26.96
+    },
+    {
+      "epoch": 16,
+      "train_loss": 1.6308,
+      "val_loss": 1.0603,
+      "val_perplexity": 2.89,
+      "lr": 0.001006,
+      "seconds": 24.05
+    },
+    {
+      "epoch": 17,
+      "train_loss": 1.608,
+      "val_loss": 1.0537,
+      "val_perplexity": 2.87,
+      "lr": 0.000913,
+      "seconds": 24.22
+    },
+    {
+      "epoch": 18,
+      "train_loss": 1.5949,
+      "val_loss": 1.0485,
+      "val_perplexity": 2.85,
+      "lr": 0.000822,
+      "seconds": 26.9
+    },
+    {
+      "epoch": 19,
+      "train_loss": 1.5756,
+      "val_loss": 1.0442,
+      "val_perplexity": 2.84,
+      "lr": 0.000734,
+      "seconds": 37.67
+    },
+    {
+      "epoch": 20,
+      "train_loss": 1.5625,
+      "val_loss": 1.0399,
+      "val_perplexity": 2.83,
+      "lr": 0.00065,
+      "seconds": 41.1
+    },
+    {
+      "epoch": 21,
+      "train_loss": 1.5447,
+      "val_loss": 1.0374,
+      "val_perplexity": 2.82,
+      "lr": 0.000571,
+      "seconds": 40.97
+    },
+    {
+      "epoch": 22,
+      "train_loss": 1.5356,
+      "val_loss": 1.036,
+      "val_perplexity": 2.82,
+      "lr": 0.000498,
+      "seconds": 43.81
+    },
+    {
+      "epoch": 23,
+      "train_loss": 1.5233,
+      "val_loss": 1.0331,
+      "val_perplexity": 2.81,
+      "lr": 0.000431,
+      "seconds": 40.71
+    },
+    {
+      "epoch": 24,
+      "train_loss": 1.5138,
+      "val_loss": 1.0309,
+      "val_perplexity": 2.8,
+      "lr": 0.000372,
+      "seconds": 41.43
+    },
+    {
+      "epoch": 25,
+      "train_loss": 1.5079,
+      "val_loss": 1.0301,
+      "val_perplexity": 2.8,
+      "lr": 0.000321,
+      "seconds": 49.24
+    },
+    {
+      "epoch": 26,
+      "train_loss": 1.499,
+      "val_loss": 1.0283,
+      "val_perplexity": 2.8,
+      "lr": 0.000278,
+      "seconds": 45.83
+    },
+    {
+      "epoch": 27,
+      "train_loss": 1.4934,
+      "val_loss": 1.0269,
+      "val_perplexity": 2.79,
+      "lr": 0.000244,
+      "seconds": 42.46
+    },
+    {
+      "epoch": 28,
+      "train_loss": 1.49,
+      "val_loss": 1.0267,
+      "val_perplexity": 2.79,
+      "lr": 0.00022,
+      "seconds": 44.7
+    },
+    {
+      "epoch": 29,
+      "train_loss": 1.4825,
+      "val_loss": 1.0257,
+      "val_perplexity": 2.79,
+      "lr": 0.000205,
+      "seconds": 42.31
+    },
+    {
+      "epoch": 30,
+      "train_loss": 1.481,
+      "val_loss": 1.025,
+      "val_perplexity": 2.79,
+      "lr": 0.0002,
+      "seconds": 42.12
+    }
+  ]
+}

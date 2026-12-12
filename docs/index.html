@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CadenceAI Live Demo — Neural MIDI & Audio Studio | CodeAlpha</title>
+  <style>
+    :root {
+      --bg: #0d1016;
+      --panel: #151a24;
+      --panel-2: #1b2230;
+      --border: #263042;
+      --text: #e9eef7;
+      --muted: #93a1b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --green: #34d399;
+      --danger: #f87171;
+      --radius: 12px;
+      --font: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top right, #182235 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: var(--font);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(13, 16, 22, 0.92);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), #ea580c);
+      display: grid; place-items: center; font-weight: 800; color: #0d1016; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+    .status-pills { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .pill {
+      font-size: 12px; padding: 5px 11px; border-radius: 999px;
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+    .dot.ok { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    main {
+      max-width: 1320px; margin: 0 auto; padding: 22px 24px 48px;
+      display: grid; grid-template-columns: 370px 1fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px;
+    }
+    .card + .card { margin-top: 18px; }
+    .card-title {
+      font-size: 14px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--muted); margin: 0 0 14px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: flex; justify-content: space-between; font-size: 13px;
+      font-weight: 500; color: #cbd5e1; margin-bottom: 5px;
+    }
+    .field label span.val { font-family: var(--mono); color: var(--accent); font-size: 12px; }
+    input[type="text"], select {
+      width: 100%; background: var(--bg); border: 1px solid var(--border);
+      color: var(--text); padding: 9px 11px; border-radius: 8px; font-size: 13px; outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent-2); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 8px; font-size: 13px;
+      color: #cbd5e1; margin: 10px 0 14px; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      padding: 10px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent-2); background: #222b3d; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      width: 100%; background: linear-gradient(135deg, var(--accent), #d97706);
+      color: #0d1016; border: none; font-size: 14px; padding: 12px 16px;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .piano-keys { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+    .key-btn {
+      padding: 5px 8px; font-size: 11px; font-family: var(--mono); border-radius: 6px;
+      border: 1px solid var(--border); background: #0f141e; color: var(--text); cursor: pointer;
+    }
+    .key-btn.sharp { background: #232b3b; color: var(--accent-2); }
+    .key-btn:hover { border-color: var(--accent); }
+
+    .tabs {
+      display: flex; gap: 8px; margin-bottom: 16px;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px;
+    }
+    .tab-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--panel-2); border-color: var(--border); color: var(--text); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .meta-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (max-width: 700px) { .meta-grid { grid-template-columns: repeat(2, 1fr); } }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .stat-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .stat-box .v { font-size: 15px; font-weight: 700; margin-top: 3px; font-family: var(--mono); }
+
+    .canvas-wrap { background: #090c11; border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 14px; }
+    canvas { width: 100%; display: block; border-radius: 6px; }
+    .player-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px;
+    }
+    audio { flex: 1; min-width: 240px; height: 38px; }
+    .export-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .token-strip {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; font-family: var(--mono); font-size: 11px; color: #a5b4fc;
+      max-height: 110px; overflow-y: auto; word-break: break-word;
+    }
+    .history-list { display: flex; flex-direction: column; gap: 8px; max-height: 290px; overflow-y: auto; }
+    .history-item {
+      background: var(--bg); border: 1px solid var(--border); border-radius: 9px;
+      padding: 10px 12px; cursor: pointer;
+    }
+    .history-item:hover, .history-item.active { border-color: var(--accent); }
+    .history-item .title { font-size: 13px; font-weight: 600; }
+    .history-item .sub { font-size: 11px; color: var(--muted); }
+    .banner {
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd; border-radius: 9px; padding: 10px 13px; font-size: 12px; margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo">C♪</div>
+        <div>
+          <h1>CadenceAI — In-Browser Neural Music Studio</h1>
+          <p>Runs the trained PyTorch MusicLSTM weights directly in your browser · Real .MID &amp; .WAV export</p>
+        </div>
+      </div>
+      <div class="status-pills">
+        <span class="pill"><span class="dot" id="modelDot"></span><span id="modelPill">Loading LSTM weights...</span></span>
+        <span class="pill" id="corpusPill">Corpus: --</span>
+        <span class="pill" id="pplPill">Val PPL: --</span>
+        <a class="pill" href="https://github.com/Ariful1slamArif/CodeAlpha_MusicGeneration" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <aside>
+      <div class="card">
+        <div class="card-title">
+          <span>Compose New Track</span>
+          <button class="btn btn-sm" id="presetBtn" type="button">Lo-Fi Loop</button>
+        </div>
+
+        <div class="field">
+          <label>Track Title</label>
+          <input type="text" id="titleInput" placeholder="e.g., Indie Game Theme" />
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Scale / Key Lock</label>
+            <select id="scaleSelect"></select>
+          </div>
+          <div class="field">
+            <label>Audio Timbre</label>
+            <select id="timbreSelect">
+              <option value="acoustic_piano">Acoustic Grand Piano</option>
+              <option value="electric_piano">Warm Electric Piano</option>
+              <option value="pluck_harp">Plucked Harp / Synth</option>
+              <option value="warm_pad">Ambient String Pad</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Seed Corpus Piece (Optional)</label>
+          <select id="seedPieceSelect"><option value="">Random Corpus Motif</option></select>
+        </div>
+
+        <div class="field">
+          <label>
+            <span>Custom Seed Notes</span>
+            <button class="btn btn-sm" id="clearSeedBtn" type="button" style="padding:2px 7px;font-size:11px;">Clear</button>
+          </label>
+          <input type="text" id="seedNotesInput" placeholder="e.g., C4 E4 G4 B4" />
+          <div class="piano-keys" id="miniKeyboard"></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Tempo (BPM) <span class="val" id="tempoVal">108</span></label>
+            <input type="range" id="tempoRange" min="55" max="180" value="108" />
+          </div>
+          <div class="field">
+            <label>Length (Tokens) <span class="val" id="tokensVal">96</span></label>
+            <input type="range" id="tokensRange" min="32" max="180" step="8" value="96" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label>Creativity (Temp) <span class="val" id="tempVal">0.85</span></label>
+            <input type="range" id="tempRange" min="0.4" max="1.5" step="0.05" value="0.85" />
+          </div>
+          <div class="field">
+            <label>Top-K <span class="val" id="topKVal">16</span></label>
+            <input type="range" id="topKRange" min="4" max="40" step="2" value="16" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="loopResolveCheck" checked />
+          Resolve final note onto scale tonic (loop-ready)
+        </label>
+
+        <button class="btn btn-primary" id="generateBtn" type="button" disabled>
+          Loading Neural Weights...
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Session Takes</span><span id="historyCount" style="font-size:12px;">0</span></div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </aside>
+
+    <section>
+      <div class="card">
+        <div class="banner">
+          <strong>Live Neural Inference:</strong> This browser demo executes the real PyTorch-trained <code>MusicLSTM</code> weights (<code>model_weights.bin</code>) locally on your device, synthesizes stereo PCM audio, and writes real Standard MIDI (<code>.mid</code>) files with zero backend latency. For custom MIDI uploads &amp; retraining, run <code>python app.py</code> from the repository.
+        </div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="studioTab">Piano Roll &amp; Audio</button>
+          <button class="tab-btn" data-tab="modelTab">LSTM Training Curve &amp; Corpus</button>
+        </div>
+
+        <div class="tab-pane active" id="studioTab">
+          <div class="meta-grid">
+            <div class="stat-box"><div class="k">Scale / Harmony</div><div class="v" id="metaKey">--</div></div>
+            <div class="stat-box"><div class="k">Duration</div><div class="v" id="metaDur">--</div></div>
+            <div class="stat-box"><div class="k">Note Events</div><div class="v" id="metaNotes">--</div></div>
+            <div class="stat-box"><div class="k">Pitch Range</div><div class="v" id="metaRange">--</div></div>
+          </div>
+
+          <div class="canvas-wrap"><canvas id="pianoRollCanvas" width="880" height="300"></canvas></div>
+
+          <div class="player-bar">
+            <audio id="audioPlayer" controls preload="metadata"></audio>
+            <div class="export-btns">
+              <a class="btn btn-sm" id="downloadMidiBtn" href="#" download="composition.mid">Download .MID</a>
+              <a class="btn btn-sm" id="downloadWavBtn" href="#" download="composition.wav">Download .WAV</a>
+            </div>
+          </div>
+
+          <div class="field" style="margin-bottom:0;">
+            <label>Generated Note &amp; Rhythm Tokens <span class="val" id="seedUsedLabel">--</span></label>
+            <div class="token-strip" id="tokenPreview">Waiting for model load...</div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="modelTab">
+          <div class="meta-grid">
+            <div class="stat-box"><div class="k">Parameters</div><div class="v" id="mParams">--</div></div>
+            <div class="stat-box"><div class="k">Vocab Size</div><div class="v" id="mVocab">--</div></div>
+            <div class="stat-box"><div class="k">Best Epoch</div><div class="v" id="mEpoch">--</div></div>
+            <div class="stat-box"><div class="k">Best Val PPL</div><div class="v" id="mPpl">--</div></div>
+          </div>
+          <div class="canvas-wrap"><canvas id="lossCanvas" width="880" height="250"></canvas></div>
+          <div class="meta-grid" style="margin-bottom:0;">
+            <div class="stat-box"><div class="k">Corpus Pieces</div><div class="v" id="cPieces">--</div></div>
+            <div class="stat-box"><div class="k">Total Tokens</div><div class="v" id="cTokens">--</div></div>
+            <div class="stat-box"><div class="k">Note Events</div><div class="v" id="cNotes">--</div></div>
+            <div class="stat-box"><div class="k">Chord Events</div><div class="v" id="cChords">--</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { BrowserMusicLSTM, SCALES, buildMidiFileBytes, synthesizeWavBlob } from "./lstm_engine.js";
+
+    const $ = (id) => document.getElementById(id);
+    const state = { engine: null, activeComp: null, takes: [], animFrame: null };
+
+    // Populate scales & mini-keyboard
+    Object.keys(SCALES).forEach((s) => $("scaleSelect").add(new Option(s, s)));
+    ["C4","C#4","D4","D#4","E4","F4","F#4","G4","G#4","A4","A#4","B4","C5"].forEach((k) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "key-btn" + (k.includes("#") ? " sharp" : "");
+      b.textContent = k;
+      b.onclick = () => {
+        const cur = $("seedNotesInput").value.trim();
+        $("seedNotesInput").value = cur ? `${cur} ${k}` : k;
+      };
+      $("miniKeyboard").appendChild(b);
+    });
+    $("clearSeedBtn").onclick = () => { $("seedNotesInput").value = ""; };
+
+    const bindRange = (id, valId) => { $(id).oninput = () => { $(valId).textContent = $(id).value; }; };
+    bindRange("tempoRange", "tempoVal");
+    bindRange("tokensRange", "tokensVal");
+    bindRange("tempRange", "tempVal");
+    bindRange("topKRange", "topKVal");
+
+    $("presetBtn").onclick = () => {
+      $("titleInput").value = "Warm Ambient Loop";
+      $("scaleSelect").value = "D Dorian";
+      $("timbreSelect").value = "electric_piano";
+      $("tempoRange").value = 88; $("tempoVal").textContent = "88";
+      $("tokensRange").value = 96; $("tokensVal").textContent = "96";
+      $("tempRange").value = 0.8; $("tempVal").textContent = "0.8";
+      $("loopResolveCheck").checked = true;
+    };
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-pane").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "modelTab" && state.engine) {
+          drawLossChart(state.engine.bundle.metrics.history || []);
+        }
+      };
+    });
+
+    function drawPianoRoll(notes, totalSec, playheadSec = 0) {
+      const canvas = $("pianoRollCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#090c11";
+      ctx.fillRect(0, 0, W, H);
+      if (!notes.length) return;
+
+      const pitches = notes.map((n) => n.pitch);
+      const minP = Math.max(24, Math.min(...pitches) - 3);
+      const maxP = Math.min(96, Math.max(...pitches) + 3);
+      const span = Math.max(12, maxP - minP + 1);
+      const maxTime = Math.max(totalSec, ...notes.map((n) => n.end), 1);
+
+      const padL = 44, padR = 14, padT = 14, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const rowH = plotH / span;
+
+      for (let p = minP; p <= maxP; p++) {
+        const y = padT + (maxP - p) * rowH;
+        const isC = p % 12 === 0;
+        ctx.fillStyle = isC ? "rgba(56, 189, 248, 0.08)" : "rgba(255,255,255,0.02)";
+        ctx.fillRect(padL, y, plotW, Math.max(1, rowH - 1));
+        if (isC || p === minP || p === maxP) {
+          const names = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+          ctx.fillStyle = "#64748b";
+          ctx.font = "10px monospace";
+          ctx.fillText(`${names[p % 12]}${Math.floor(p / 12) - 1}`, 6, y + Math.min(10, rowH));
+        }
+      }
+
+      notes.forEach((n) => {
+        const x = padL + (n.start / maxTime) * plotW;
+        const w = Math.max(3, (n.duration / maxTime) * plotW);
+        const y = padT + (maxP - n.pitch) * rowH;
+        const active = playheadSec >= n.start && playheadSec <= n.end;
+        ctx.fillStyle = active ? "#38bdf8" : "#f59e0b";
+        ctx.beginPath();
+        ctx.roundRect(x, y + 0.5, w, Math.max(3, rowH - 1.5), 3);
+        ctx.fill();
+      });
+
+      if (playheadSec > 0 && playheadSec <= maxTime) {
+        const px = padL + (playheadSec / maxTime) * plotW;
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+      }
+    }
+
+    function drawLossChart(history) {
+      const canvas = $("lossCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = "#090c11";
+      ctx.fillRect(0, 0, W, H);
+      if (!history.length) return;
+
+      const pad = 42, plotW = W - pad * 2, plotH = H - pad * 1.6;
+      const vals = history.flatMap((h) => [h.train_loss, h.val_loss]);
+      const minL = Math.min(...vals) * 0.95, maxL = Math.max(...vals) * 1.05;
+      const range = Math.max(0.1, maxL - minL);
+
+      const line = (key, color) => {
+        ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.beginPath();
+        history.forEach((h, i) => {
+          const x = pad + (i / Math.max(1, history.length - 1)) * plotW;
+          const y = 18 + (1 - (h[key] - minL) / range) * plotH;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        });
+        ctx.stroke();
+      };
+      line("train_loss", "#38bdf8");
+      line("val_loss", "#f59e0b");
+      ctx.fillStyle = "#38bdf8"; ctx.font = "12px sans-serif"; ctx.fillText("● Train Loss", pad, H - 10);
+      ctx.fillStyle = "#f59e0b"; ctx.fillText("● Val Loss", pad + 95, H - 10);
+    }
+
+    function applyTake(take) {
+      state.activeComp = take;
+      $("metaKey").textContent = take.detected_key;
+      $("metaDur").textContent = `${take.duration_sec}s`;
+      $("metaNotes").textContent = take.note_event_count;
+      $("metaRange").textContent = take.pitch_range;
+      $("seedUsedLabel").textContent = take.seed_source;
+      $("tokenPreview").textContent = take.tokens_preview.join("  ");
+
+      $("audioPlayer").src = take.wavUrl;
+      $("downloadWavBtn").href = take.wavUrl;
+      $("downloadWavBtn").download = `${take.id}.wav`;
+      $("downloadMidiBtn").href = take.midiUrl;
+      $("downloadMidiBtn").download = `${take.id}.mid`;
+
+      drawPianoRoll(take.piano_roll, take.duration_sec, 0);
+      renderTakes();
+    }
+
+    function renderTakes() {
+      $("historyCount").textContent = state.takes.length;
+      const list = $("historyList");
+      list.innerHTML = "";
+      state.takes.forEach((t) => {
+        const div = document.createElement("div");
+        div.className = "history-item" + (state.activeComp?.id === t.id ? " active" : "");
+        div.innerHTML = `<div class="title">${t.title}</div><div class="sub">${t.detected_key} · ${t.tempo_bpm} BPM · ${t.duration_sec}s</div>`;
+        div.onclick = () => applyTake(t);
+        list.appendChild(div);
+      });
+    }
+
+    const playerEl = $("audioPlayer");
+    function tick() {
+      if (state.activeComp) drawPianoRoll(state.activeComp.piano_roll, state.activeComp.duration_sec, playerEl.currentTime);
+      if (!playerEl.paused && !playerEl.ended) state.animFrame = requestAnimationFrame(tick);
+    }
+    playerEl.onplay = () => { cancelAnimationFrame(state.animFrame); state.animFrame = requestAnimationFrame(tick); };
+    playerEl.onseeked = () => { if (state.activeComp) drawPianoRoll(state.activeComp.piano_roll, state.activeComp.duration_sec, playerEl.currentTime); };
+    playerEl.onended = () => { cancelAnimationFrame(state.animFrame); if (state.activeComp) drawPianoRoll(state.activeComp.piano_roll, state.activeComp.duration_sec, 0); };
+
+    function composeNow() {
+      const btn = $("generateBtn");
+      btn.disabled = true;
+      btn.textContent = "Generating MIDI + WAV...";
+      setTimeout(() => {
+        try {
+          const res = state.engine.generate({
+            title: $("titleInput").value,
+            scale: $("scaleSelect").value,
+            timbre: $("timbreSelect").value,
+            seedPiece: $("seedPieceSelect").value,
+            seedNotes: $("seedNotesInput").value,
+            tempoBpm: Number($("tempoRange").value),
+            numTokens: Number($("tokensRange").value),
+            temperature: Number($("tempRange").value),
+            topK: Number($("topKRange").value),
+            loopResolve: $("loopResolveCheck").checked,
+          });
+          const midiBytes = buildMidiFileBytes(res.piano_roll, res.tempo_bpm);
+          const wavBlob = synthesizeWavBlob(res.piano_roll, res.timbre);
+          res.midiUrl = URL.createObjectURL(new Blob([midiBytes], { type: "audio/midi" }));
+          res.wavUrl = URL.createObjectURL(wavBlob);
+          state.takes.unshift(res);
+          applyTake(res);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Generate Music (MIDI + WAV)";
+        }
+      }, 20);
+    }
+
+    $("generateBtn").onclick = composeNow;
+
+    async function init() {
+      state.engine = await BrowserMusicLSTM.load();
+      const b = state.engine.bundle;
+      const m = b.metrics;
+      const cs = m.corpus_stats || {};
+
+      $("modelDot").className = "dot ok";
+      $("modelPill").textContent = "MusicLSTM Loaded";
+      $("corpusPill").textContent = `Corpus: ${cs.num_pieces || "--"} MIDIs`;
+      $("pplPill").textContent = `Val PPL: ${m.best_val_perplexity || "--"}`;
+
+      $("mParams").textContent = Number(m.parameter_count || 0).toLocaleString();
+      $("mVocab").textContent = b.vocab_size;
+      $("mEpoch").textContent = `${m.best_epoch || "--"} / ${b.config.epochs || "--"}`;
+      $("mPpl").textContent = m.best_val_perplexity || "--";
+      $("cPieces").textContent = cs.num_pieces || "--";
+      $("cTokens").textContent = cs.total_tokens ? Number(cs.total_tokens).toLocaleString() : "--";
+      $("cNotes").textContent = cs.note_events ? Number(cs.note_events).toLocaleString() : "--";
+      $("cChords").textContent = cs.chord_events ? Number(cs.chord_events).toLocaleString() : "--";
+
+      (b.seed_pieces || []).forEach((p) => {
+        $("seedPieceSelect").add(new Option(`${p.file} (${p.genre}, ${p.key})`, p.file));
+      });
+
+      $("generateBtn").disabled = false;
+      $("generateBtn").textContent = "Generate Music (MIDI + WAV)";
+      composeNow();
+    }
+
+    init().catch((err) => {
+      $("modelPill").textContent = "Failed to load model";
+      $("tokenPreview").textContent = String(err);
+    });
+  </script>
+</body>
+</html>

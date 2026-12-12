@@ -1,0 +1,221 @@
+{
+  "total_files": 30,
+  "exported": 28,
+  "skipped": 2,
+  "errors": [
+    "Failed converting C:\\Users\\USER\\.gemini\\antigravity\\scratch\\CodeAlpha_MusicGeneration\\.venv\\Lib\\site-packages\\music21\\corpus\\beethoven\\opus132.mxl: cannot expand Stream: badly formed repeats or repeat expressions",
+    "Failed converting C:\\Users\\USER\\.gemini\\antigravity\\scratch\\CodeAlpha_MusicGeneration\\.venv\\Lib\\site-packages\\music21\\corpus\\chopin\\mazurka06-2.krn: cannot expand Stream: badly formed repeats or repeat expressions"
+  ],
+  "files": [
+    {
+      "file": "data/midi/classical/bach_bwv1_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv1.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv10_7.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv10.7.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv101_7.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv101.7.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv102_7.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv102.7.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv103_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv103.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv104_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv104.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv108_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv108.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv11_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv11.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv110_7.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv110.7.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv111_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv111.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv112_5-sc.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv112.5-sc.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv112_5.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv112.5.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv113_8.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv113.8.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv114_7.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv114.7.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv115_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv115.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv116_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv116.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv117_4.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv117.4.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv119_9.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv119.9.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv12_7.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv12.7.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv120_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv120.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv120_8-a.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv120.8-a.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/bach_bwv121_6.mid",
+      "genre": "classical",
+      "composer": "Bach",
+      "source": "bwv121.6.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/mozart_movement1.mid",
+      "genre": "classical",
+      "composer": "Mozart",
+      "source": "movement1.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/mozart_movement2.mid",
+      "genre": "classical",
+      "composer": "Mozart",
+      "source": "movement2.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/mozart_movement3.mid",
+      "genre": "classical",
+      "composer": "Mozart",
+      "source": "movement3.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/mozart_movement1.mid",
+      "genre": "classical",
+      "composer": "Mozart",
+      "source": "movement1.mxl",
+      "status": "existing"
+    },
+    {
+      "file": "data/midi/classical/beethoven_opus133.mid",
+      "genre": "classical",
+      "composer": "Beethoven",
+      "source": "opus133.mxl",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/beethoven_movement1.mid",
+      "genre": "classical",
+      "composer": "Beethoven",
+      "source": "movement1.krn",
+      "status": "exported"
+    },
+    {
+      "file": "data/midi/classical/beethoven_movement1.mid",
+      "genre": "classical",
+      "composer": "Beethoven",
+      "source": "movement1.mxl",
+      "status": "existing"
+    },
+    {
+      "file": "data/midi/ragtime_jazz/joplin_maple_leaf_rag.mid",
+      "genre": "ragtime_jazz",
+      "composer": "Joplin",
+      "source": "maple_leaf_rag.mxl",
+      "status": "exported"
+    }
+  ]
+}
